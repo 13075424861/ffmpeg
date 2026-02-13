@@ -160,12 +160,18 @@ int main(int argc, char *argv[])
 		int re =av_read_frame(ic, pkt);
 		if (re != 0)
 		{
-			break;
+			//结尾循环播放
+			cout << "=================end==================" << endl;
+			int ms = 3000;//三秒位置 根据时间基数转换
+			long long pos = (double)ms / (double)r2d(ic->streams[pkt->stream_index]->time_base) * 1000;
+			av_seek_frame(ic, videoStream, pos, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_FRAME);
+			continue;
 		}
 		//
 		cout <<"pkt->size =" << pkt->size << endl;
 		//显示时间
 		cout << "pkt->pts =" << pkt->pts << endl;
+		//转换为毫秒  方便音视频同步
 		cout << "pkt->pts ms=" <<pkt->pts* (r2d(ic->streams[pkt->stream_index]->time_base)*1000) << endl; //将 PTS 从 “时间基单位” 转换为 “秒”
 		//解码时间
 		cout << "pkt->dts =" << pkt->dts << endl;
